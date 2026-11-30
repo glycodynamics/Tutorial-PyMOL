@@ -1,199 +1,326 @@
-# PyMOL tutorial
- This is an intermediate tutorial on a powerful molecular visualizer, PyMOL. We will go through only selected things to prepare high-resolution publication-quality images.
+# PyMOL Tutorial
 
-Download and install one of the following PyMOL if you do not have one :
+![PyMOL](https://img.shields.io/badge/PyMOL-2.x-1f6feb)
+![Level](https://img.shields.io/badge/level-intermediate-8957e5)
+![Topic](https://img.shields.io/badge/topic-molecular%20visualization-0f7b6c)
 
-[Open source version](https://pymolwiki.org/index.php/Windows_Install) : Freely available
+An intermediate tutorial on **PyMOL**, focused on the settings that turn a
+screenshot into a publication-quality figure. It covers selections, colouring,
+ray tracing, surfaces and a few tricks for imitating the look of other
+rendering packages.
 
-[Incentive version](https://pymol.org/2/#download): License required (Individual/Student/Teacher/Site wide]
+Every section is self-contained: paste the commands into the PyMOL command
+line and compare your result with the figure shown.
 
-PyMOL is free for teachers/and students, and an educational use only license can be obtained by registering [here](https://pymol.org/edu) 
-## 2.1 PyMOL Graphical Interface
-![fig-1-hSig7-complex](https://github.com/glycodynamics/pymol/blob/main/images/Screen%20Shot%202022-03-03%20at%207.40.34%20PM.png)
+---
 
-  
-## 2.2.Loading structure to PyMOL:
-1. Open structure locally: Open PyMOL → File → Open → Browse PDB/CIF/Mol2 file → Open
-2. Get structure from Protein Data Bank: File → Get PDB → Fill up 'PDB ID' of the structure (3CHB) → Download: will open multiple units
-3. Using commands: keyword ```fetch 1qoh``` will open multiple units
-5. Using commands: keyword ```fetch 1qoh, type=pdb1``` will open biological assembly  
+## Contents
 
-## 2.3 Modes
-There are two modes in PyMOL: (1) Viewing and (2) Editing. You can switch between these modes by clicking next to "Mouse Mode" on the bottom right corner panel.
-Viewing Mode: Primarily used to view, rotate, translate, and change the representations of objects.
-Editing Mode: Used to rotate bonds, replace atoms, physically move atoms and residues, etc.
+| | Section | |
+| --- | --- | --- |
+| | [Before you start](#before-you-start) | Install PyMOL |
+| 1 | [The PyMOL interface](#1-the-pymol-interface) | Panels and layout |
+| 2 | [Loading structures](#2-loading-structures) | Local files, PDB fetch, biological assemblies |
+| 3 | [Viewing and editing modes](#3-viewing-and-editing-modes) | Switching modes, model states |
+| 4 | [Mouse controls](#4-mouse-controls) | Button map for both modes |
+| 5 | [Aligning structures](#5-aligning-structures) | `align`, `cealign`, `super` |
+| 6 | [Selections](#6-selections) | Selection language, operator table, centre of mass |
+| 7 | [Colour](#7-colour) | Menu schemes and `util.*` shortcuts |
+| 8 | [Rendering with ray](#8-rendering-with-ray) | `ray`, `hash_max`, saving images |
+| 9 | [Image settings](#9-image-settings) | Ray trace modes and gain |
+| 10 | [Representations](#10-representations) | Sticks, cartoon, secondary structure, surface |
+| 11 | [Highlighting properties](#11-highlighting-properties) | Hydrophobic core example |
+| 12 | [Slicing through a surface](#12-slicing-through-a-surface) | Reproducible clipping |
+| 13 | [Imitating other packages](#13-imitating-other-packages) | QuteMol and Goodsell styles |
+| | [Plugins](#plugins) | Plugin manager and APBS |
 
-![Figure: PyMOL Modes](https://github.com/glycodynamics/pymol/blob/main/images/Image_modes.png)
+---
 
-• Bottom line has 'drag window option', 'States control', 'sequence view', 'rock camera', and 'full screen' options.
+## Before you start
 
-• Download PDB 7LOI ```fetch 7LOI`` and play all 15 models.
+Install one of the following if you do not already have PyMOL:
 
-• Change "Mouse Mode: Editing" and "Selecting " Atoms" and then try selecting 2, 3, and 4 atoms.
+- **[Open source version](https://pymolwiki.org/index.php/Windows_Install)** — freely available.
+- **[Incentive version](https://pymol.org/2/#download)** — licence required (individual, student, teacher or site-wide).
 
+> **Note**
+> PyMOL is free for teachers and students. Register for an educational-use
+> licence at [pymol.org/edu](https://pymol.org/edu).
 
-## 2.3 Mouse control
-Things are much easier with a three-button mouse rather than a magic mouse or using a laptop's touchpad.
+---
 
-Viewing mode
+## 1. The PyMOL interface
+
+![The PyMOL graphical interface](images/Screen%20Shot%202022-03-03%20at%207.40.34%20PM.png)
+
+---
+
+## 2. Loading structures
+
+**From a local file**
+
+`File → Open → browse to a PDB, CIF or MOL2 file → Open`
+
+**From the Protein Data Bank**
+
+`File → Get PDB → enter a PDB ID (for example 3CHB) → Download`
+
+**From the command line**
+
 ```
-L-click	: Make a selection
-M-click	: Center Camer
-M-wheel	: z-plane-clipping
-R-click	: Open menu
-L-drag	: Camera rotate
-M-drag	: Camera translate
-R-drag	: Camera zoom
+fetch 1qoh                 # loads the asymmetric unit
+fetch 1qoh, type=pdb1      # loads the biological assembly
 ```
 
-Editing mode:
-```
-L-click	: Make pick
-M-click	: Center Camera
-R-click	: Open menu
-```
+---
 
-## 2.4 Aligning Structures
-PyMOL can align one structure onto another and all the structures in the name list panel on another.
-Action  →  Align  → to molecule
-The command line allows some more useful options to perform the alignment. Try:
+## 3. Viewing and editing modes
+
+PyMOL has two mouse modes. Switch between them next to **Mouse Mode** in the
+bottom-right panel.
+
+| Mode | Use it for |
+| --- | --- |
+| **Viewing** | Rotating, translating and zooming; changing representations. |
+| **Editing** | Rotating bonds, replacing atoms, moving atoms and residues. |
+
+![Viewing and editing modes](images/Image_modes.png)
+
+The bottom row of the interface also holds the drag-window option, state
+controls, sequence view, rock camera and full screen.
+
+**Try it**
+
+1. Load a multi-state structure and play through its 15 models:
+   ```
+   fetch 7LOI
+   ```
+2. Set **Mouse Mode: Editing** and **Selecting: Atoms**, then select two, three
+   and four atoms in turn.
+
+---
+
+## 4. Mouse controls
+
+A three-button mouse makes this far easier than a trackpad or a single-button mouse.
+
+**Viewing mode**
+
+| Action | Result |
+| --- | --- |
+| Left click | Make a selection |
+| Middle click | Centre the camera |
+| Middle wheel | Z-plane clipping |
+| Right click | Open menu |
+| Left drag | Rotate the camera |
+| Middle drag | Translate the camera |
+| Right drag | Zoom the camera |
+
+**Editing mode**
+
+| Action | Result |
+| --- | --- |
+| Left click | Make a pick |
+| Middle click | Centre the camera |
+| Right click | Open menu |
+
+---
+
+## 5. Aligning structures
+
+PyMOL can superpose one structure onto another, or onto every structure in the
+object list: `Action → Align → to molecule`.
+
+The command line offers more control. Load two structures and align them:
+
 ```
 fetch 1qoh, type=pdb1
 fetch 2chb
 align 1qoh, 2chb
 ```
-now try following two alignment options one by one and analyze the difference between these three approaches:
+
+Now try the two alternatives and compare all three results:
+
 ```
 cealign 1qoh, 2chb
 super 1qoh, 2chb
 ```
-![Alignment in PyMOL](https://github.com/glycodynamics/pymol/blob/main/images/Image_align.png)
 
-## 2.5 Selection
-• Selection can be made by changing the "Selecting" option and then clicking on the particular unit.\
-• You can display protein sequences and select particular residues or the chain\
-• PyMOL also has a selection language that can be used with ```sel``` to select atoms based on identifiers and properties. Many commands (like color, show, etc.) take an atom selection argument to only operate on a subset of all atoms in the scene. 
-Example:
+![Structure alignment in PyMOL](images/Image_align.png)
+
+---
+
+## 6. Selections
+
+Selections can be made three ways:
+
+- Switch the mouse to **Selecting** and click the unit you want.
+- Display the sequence and pick residues or a chain from it.
+- Use the selection language, which most commands accept as an argument.
+
 ```
 show spheres, solvent and chain A
-
 ```
-### Selection Operator/Modifier Table
-| Operator|Alias|Full Descriptio|
-| --------| ------------- | ------------|
-|**Generic**| | |
-| all|*| All atoms currently loaded into PyMOL|
-| none| | Empty selection|
-| model 1ubq|m.	1qoh| All the atoms from object "1qoh"|
-| chain C|c.	C| Chain identifier "C"| 
-| resn ALA|r.	ALA| Residue name "ALA"|
-|resi 100-200	|i.	|Residue identifier between 100 and 200|
-|**Chemical classes**| | |
-|organic|	org.	|Non-polymer organic compounds (e.g. ligands, buffers)|
-|inorganic|	ino.	|Non-polymer inorganic atoms/ions|
-|solvent|	sol.	|Water molecules|
-|polymer|	pol.	|Protein or Nucleic Acid|
-|polymer.protein|		|Protein (New in PyMOL 2.1)|
-|polymer.nucleic|		|Nucleic Acid (New in PyMOL 2.1|
-|hetatm	|	|Atoms loaded from PDB HETATM records|
-|hydrogens|	h.	|Hydrogen atoms|
-|backbone|	bb.	|Polymer backbone atoms (new in PyMOL 1.6.1)|
-|sidechain|	sc.	|Polymer non-backbone atoms (new in PyMOL 1.6.1)|
-|metals|	|	Metal atoms (new in PyMOL 1.6.1)|
-|donors|	don.|	Hydrogen bond donor atoms|
-|acceptors|	acc.|	Hydrogen bond acceptor atoms|
-|label "Hello World"|		|Atoms with the label "Hello World" (new in PyMOL 1.9)|
 
-## Centers
-Center of mass: Select atoms you want to include in the center of mass calculation.
+### Selection operators
+
+| Operator | Alias | Description |
+| --- | --- | --- |
+| **Generic** | | |
+| `all` | `*` | All atoms currently loaded into PyMOL |
+| `none` | | Empty selection |
+| `model 1qoh` | `m. 1qoh` | All atoms from the object `1qoh` |
+| `chain C` | `c. C` | Chain identifier `C` |
+| `resn ALA` | `r. ALA` | Residue name `ALA` |
+| `resi 100-200` | `i. 100-200` | Residue numbers 100 to 200 |
+| **Chemical classes** | | |
+| `organic` | `org.` | Non-polymer organic compounds such as ligands and buffers |
+| `inorganic` | `ino.` | Non-polymer inorganic atoms and ions |
+| `solvent` | `sol.` | Water molecules |
+| `polymer` | `pol.` | Protein or nucleic acid |
+| `polymer.protein` | | Protein (PyMOL 2.1 and later) |
+| `polymer.nucleic` | | Nucleic acid (PyMOL 2.1 and later) |
+| `hetatm` | | Atoms loaded from PDB `HETATM` records |
+| `hydrogens` | `h.` | Hydrogen atoms |
+| `backbone` | `bb.` | Polymer backbone atoms (PyMOL 1.6.1 and later) |
+| `sidechain` | `sc.` | Polymer non-backbone atoms (PyMOL 1.6.1 and later) |
+| `metals` | | Metal atoms (PyMOL 1.6.1 and later) |
+| `donors` | `don.` | Hydrogen-bond donor atoms |
+| `acceptors` | `acc.` | Hydrogen-bond acceptor atoms |
+| `label "Hello World"` | | Atoms carrying that label (PyMOL 1.9 and later) |
+
+### Centres
+
+Centre of mass of the current selection:
+
 ```
 centerofmass sele
 ```
-Create Pseudoatoms:
+
+Place a pseudoatom at a given position and show it:
+
 ```
-pseudoatom com, pos=[ -35.972,  42.456,  14.847]
+pseudoatom com, pos=[-35.972, 42.456, 14.847]
 show spheres, com
 ```
-## 2.6 Colors
-Download 1qoh using the following commands and then try different coloring options as described below:
+
+---
+
+## 7. Colour
+
+Load a structure to experiment on:
+
 ```
 fetch 1qoh, type=pdb1
 bg_color white
+```
+
+**From the colour menu**
+
+| Scheme | What it does |
+| --- | --- |
+| By element | Six sets, each with eight or nine colour schemes |
+| By chain | Each chain gets a different element scheme |
+| By ss | Helix (red/cyan), loop (yellow/purple/red), sheet (green/pink/purple) |
+| Spectrum | Rainbow colouring |
+
+**From the command line**
+
+| Command | What it does |
+| --- | --- |
+| `util.cbax` | Wrapper around *colour atomic*, where `x` is `g`, `b`, `m`, `k`, `o`, `p`, `s`, `w` or `y` |
+| `util.cbc` | Colour every chain differently |
+| `util.chainbow` | Rainbow colouring along each chain |
+| `util.ss` | Legacy secondary-structure assignment. **Do not use.** |
+
+---
+
+## 8. Rendering with ray
+
+Publication-quality images are produced with `ray`. Rendering can take anywhere
+from seconds to several minutes depending on scene complexity, image size and
+your hardware.
 
 ```
-#### By using the color option:
-• By element: Six sets with each having 8-9 color schemes.\
-• By Chain: Each chain will be colored by a different "element" scheme.\
-• By ss: "helix (red/cyan)" "loop (yellow/purple/red" and "sheet (green/pink/purple)".\
-• Spectrom: Rainbow color scheme.\
-#### By using commands:
-• ```util.cbax``` : Wrapper around "color atomic" (x=g(green), b(blue), m, k, o, p s, w, y so on).\
-• ```util.cbc``` : Color all chains a different color.\
-• ```util.chainbow``` : Wrapper around "Rainbow color scheme".\
-• ```util.ss```       : Legacy secondary structure assignment routine. **Don't use**.
-
-## 2.7 Rendering
-High-resolution photos fit for publication can be prepared by rendering images using ```ray``` in PyMOL. Please note that the ray command can take some time (up to several minutes, depending on image complexity, size, and computer power). \
-**Ray Use:**\
+ray [ width [, height [, renderer [, angle [, shift ]]]]]
 ```
-ray [width,height [,renderer [,angle [,shift ]]]
-```
-width and height can be set to any non-negative integer\
-If both are set to zero then the current window size is used and is equivalent to just using ray with no arguments.\
-If one is set to zero (or missing) while the other is a positive integer, then the argument set to zero (or missing) will be scaled to preserve the current aspect ratio.\
 
-Let us prepare a system for rendering using the following commands:
+`width` and `height` accept any non-negative integer.
+
+- Both zero, or `ray` with no arguments, uses the current window size.
+- One value given and the other zero or omitted scales the missing dimension to
+  preserve the current aspect ratio.
+
+Set up a scene and render it:
 
 ```
-rein 
-fetch 1nqu, type=pdb1 
+reinitialize
+fetch 1nqu, type=pdb1
 split_states 1nqu
 bg_color white
 orient
 util.cbc
 remove ! polymer
-ray 1024,1024.  # ray trace the current scene, but scaled to 1024x1024 pixels
-
+ray 1024, 1024
 ```
-Then render using Draw/ray Options or command ```ray```. When you have a large system with various light points, rendering can be time-consuming. Rendering speed can be controlled using by setting ```hash_max```. Check current hash_max using:
+
+### Rendering speed
+
+Rendering speed is governed by `hash_max`. A higher value is faster but uses
+more memory, so raise it carefully.
+
 ```
 get hash_max
-ray
 set hash_max, 200
+ray
 ```
-You can set a higher hash_max rate and get better performance. Higher hash_max uses more memory for image processing (make sure you don’t crash PyMOL!).
 
-```hash_max set to 100``` : 11 gb, Ray: render time: 9.69 sec. = 371.4 frames/hour (61.48 sec. accum.).\
-```hash_max set to 200``` : 12 bg, Ray: render time: 4.36 sec. = 825.3 frames/hour (65.84 sec. accum.).\
-```hash_max set to 400``` : 13 bg, Ray: render time: 6.28 sec. = 573.4 frames/hour (72.12 sec. accum.).\
-```hash_max set to 800``` : 18 bg, Ray: render time: 9.95 sec. = 361.8 frames/hour (104.13 sec. accum.)
+Measurements on one scene:
 
-**Save Image**
-Image can be saved using ```save``` option after ```ray``
+| `hash_max` | Memory | Render time | Frames per hour |
+| --- | --- | --- | --- |
+| 100 | 11 GB | 9.69 s | 371.4 |
+| 200 | 12 GB | 4.36 s | 825.3 |
+| 400 | 13 GB | 6.28 s | 573.4 |
+| 800 | 18 GB | 9.95 s | 361.8 |
+
+### Saving an image
+
+After `ray`, save with:
+
 ```
 save pymol_image.png
 ```
 
-Ray and save can be combined together and ```png``` can be used to write images as below:
-```
-png filename[, width[, height[, dpi[, ray[, quiet]]]]]
-```
-• ```filename``` = string: file path to be written\
-• ```width``` = integer or string: width in pixels (integer or string without units), inches (in), or centimeters (cm). If the unit suffix is given, `dpi` argument is required as well. If only one of `width` or `height` is given, the aspect ratio of the viewport is preserved. {default: 0 (current)}\
-• ```height``` = integer or string: height (see width) {default: 0 (current)}\
-• ```dpi``` = float: dots-per-inch {default -1.0 (unspecified)}\
-• ```ray``` = 0 or 1: should ray be run first {default: 0 (no)}
+Or combine rendering and saving in one step with `png`:
 
-try:
 ```
-png ~/Desktop/pymol_image.png width=10cm, dpi=300, ray=1
-png ~/Desktop/pymol_image.png width=1200, height=1200, dpi=300, ray=1
+png filename [, width [, height [, dpi [, ray [, quiet ]]]]]
 ```
-Later will output a four-inch square image at 300dpi. Leaving off the dpi parameter would yield a 1200x1200 image at your system's default pixel density (e.g. 72 or 96 dpi). This saves the intermediate step of having to use GIMP/PhotoShop/etc to rescale your photos for publication.
 
-## 2.8 Image Options
+| Argument | Meaning |
+| --- | --- |
+| `filename` | Path to write to |
+| `width` | Pixels, or inches (`in`) or centimetres (`cm`). With a unit suffix, `dpi` is required. Giving only one of width or height preserves the aspect ratio. Default: current |
+| `height` | As for width. Default: current |
+| `dpi` | Dots per inch. Default: unspecified |
+| `ray` | `0` or `1`: run `ray` first. Default: `0` |
+
 ```
-rein
+png ~/Desktop/pymol_image.png, width=10cm, dpi=300, ray=1
+png ~/Desktop/pymol_image.png, width=1200, height=1200, dpi=300, ray=1
+```
+
+The first writes a roughly four-inch square image at 300 dpi. Leaving out `dpi`
+yields a 1200 x 1200 image at your system's default pixel density. Either way
+you skip rescaling the figure afterwards in GIMP or Photoshop.
+
+---
+
+## 9. Image settings
+
+```
+reinitialize
 fetch 1nqu, async=0
 bg_color white
 util.cbc
@@ -201,15 +328,18 @@ remove ! polymer
 set hash_max, 200
 select none
 ```
-Check defaults:
+
+Inspect the current values:
+
 ```
 get ray_shadows
 get ray_trace_color
 get ray_trace_fog
 get depth_cue
-get ray
 ```
-Those options can be changed using ```set``` command:
+
+And change them with `set`:
+
 ```
 set spec_reflect, off
 set ray_shadows, off
@@ -218,40 +348,51 @@ set ray_trace_fog, 0
 set ray_opaque_background, on
 ```
 
+### 9.1 Ray trace modes
 
-### 2.8.1 Ray Trace Modes
 ```
-rein
+reinitialize
 fetch 1nqu, async=0
 bg_color white
 util.cbc
 remove ! polymer
-set ray_trace_mode, 1   # line thickness independent of magnification
+set ray_trace_mode, 1    # line thickness independent of magnification
 ```
-```
-ray 			              # This is nice when zoomed in, but thick lines at low magnification
-ray 2400, 2400		      # line thickness is dependent on the resolution
-```
-![Ray Trace Modes](https://github.com/glycodynamics/pymol/blob/main/images/image_ray_trace.png)
 
-### 2.8.2 Ray Gain
-Line thickness can be tweaked by setting up the following option:
+```
+ray                      # good when zoomed in, lines look thick at low magnification
+ray 2400, 2400           # line thickness scales with resolution
+```
+
+![Comparison of ray trace modes](images/image_ray_trace.png)
+
+### 9.2 Ray trace gain
+
+Line thickness is tuned with `ray_trace_gain`:
 
 ```
 set ray_trace_gain, 1
 set ray_trace_gain, 2
 set ray_trace_gain, 0.12
 ```
-![Ray Gain](https://github.com/glycodynamics/pymol/blob/main/images/image_ray_gain.png)
-## 2.9 Representation
-### 2.9.1 Sticks
+
+![Effect of ray trace gain](images/image_ray_gain.png)
+
+---
+
+## 10. Representations
+
+### 10.1 Sticks
+
 ```
-set valence,0 
-set stick_radius, 1
+set valence, 0
+set stick_radius, 1
 ```
 
-![Sticks representation](https://github.com/glycodynamics/pymol/blob/main/images/image_stick_radius.png)
-### 2.9.2 Cartoon
+![Stick representation at different radii](images/image_stick_radius.png)
+
+### 10.2 Cartoon
+
 ```
 as cartoon
 cartoon rect
@@ -259,102 +400,118 @@ cartoon oval
 cartoon tube
 cartoon loop
 cartoon automatic
-cartoon putty   # Cartoon form style
+cartoon putty
 ```
-![Cartoon representation](https://github.com/glycodynamics/pymol/blob/main/images/image_cartoon.png)
 
-### 2.9.3 Cartoon Representation Options
+![Cartoon representation styles](images/image_cartoon.png)
+
+### 10.3 Cartoon options
 
 ```
 as cartoon
-set cartoon_fancy_helices = 1
-set cartoon_flat_sheets = 0
-set cartoon_smooth_loops = 1
+set cartoon_fancy_helices, 1
+set cartoon_flat_sheets, 0
+set cartoon_smooth_loops, 1
 ```
 
-![Cartoon Fancy](https://github.com/glycodynamics/pymol/blob/main/images/image_cartoon_types.png)
+![Fancy helices and smoothed loops](images/image_cartoon_types.png)
 
+### 10.4 Secondary structure
 
-### 2.9.4 Secondary structure determination:
-Please note that PyMOL's internal validation of the secondary structure may not always be correct. If you notice any such mistake, you can always set the secondary structure yourself in PyMOL:
+PyMOL's internal secondary-structure assignment is not always right. You can
+override it yourself:
 
 ```
-rein
+reinitialize
 fetch 1nqu, async=0
 bg_color white
 orient
 util.cbc
 remove ! polymer
-select c. C & i. 85-109       #just to see what are we selecting selection
+select c. C & i. 85-109          # check what is being selected first
 alter c. C & i. 85-109, ss='L'
 as cartoon
 ```
-![Sec Str](https://github.com/glycodynamics/pymol/blob/main/images/image_set_secondry_str.png)
 
-Color of different secondary structure types  can be set to make the figure more appealing: 
+![Secondary structure reassigned by hand](images/image_set_secondry_str.png)
+
+Colouring by secondary structure makes the figure easier to read:
+
 ```
 as cartoon
 color red, ss h
 color blue, ss s
 color yellow, ss l+
-set cartoon_smooth_loops = 1
-set cartoon_flat_sheets = 0
+set cartoon_smooth_loops, 1
+set cartoon_flat_sheets, 0
 ```
-![Cartoon Color](https://github.com/glycodynamics/pymol/blob/main/images/image_color_options.png)
 
-### 2.9.5 Surface
-The surface of the protein can be shown from GUI (S->surface) as well as with a few commands:
+![Cartoon coloured by secondary structure](images/image_color_options.png)
+
+### 10.5 Surface
+
+Surfaces can be shown from the menu (`S → surface`) or from the command line:
+
 ```
 reinitialize
 fetch 1nqu, async=0
 remove solvent
-orient 
+orient
 bg_color white
 color red, ss h
 color marine, ss s
-color yellow, ss l+''
+color yellow, ss l+
 as surface
 ```
 
-**Surface Quality**
-This controls how well PyMOL draws surfaces. Lower values, like 0, are rough surface approximations. These low values are good for speed--especially for larger surfaces. For rendering of publication-quality photos, and truer representations of the biological surface, set the value higher--to something like 2, 3, or 4. In practice, typical values are 1, 2, and 3.
+**Surface quality** controls how finely the surface is drawn. Low values such
+as `0` are rough approximations and are fast, which helps with large surfaces.
+For publication figures and a truer representation of the biological surface,
+use `2`, `3` or `4`. Typical values are `1` to `3`.
+
 ```
 get surface_quality
 set surface_quality, 2
 ray
 ```
-![Surf Quality](https://github.com/glycodynamics/pymol/blob/main/images/image_surf_quality.png)
 
-**Specular Reflection**
-This setting changes how PyMol handles specular reflections. Essentially, this setting, when combined with spec_power adjusts how sharp or diffuse the reflection is, giving you shiny-looking surfaces or duller surfaces.
+![Surface quality comparison](images/image_surf_quality.png)
+
+**Specular reflection** controls how sharp or diffuse reflections are, which
+is the difference between a shiny and a dull surface. It works together with
+`spec_power`.
 
 ```
 get spec_refl
-set spec_refl=1.5
+set spec_refl, 1.5
 ray
-set spec_refl=5
+set spec_refl, 5
 ray
 ```
-![Surf Reflection](https://github.com/glycodynamics/pymol/blob/main/images/Image_surf_spec_refl.png)
 
-**Solvent Radius**:This defines the solvent radius. Changing the solvent radius in PyMOL affects how PyMOL interprets surfaces and surface area. The default solvent radius is 1.4 Angstroms.
+![Specular reflection comparison](images/Image_surf_spec_refl.png)
+
+**Solvent radius** changes how PyMOL interprets surfaces and surface area. The
+default is 1.4 A.
 
 ```
 get solvent_radius
 set solvent_radius, 2.0
-set surface_solvent = on
+set surface_solvent, on
 ```
-![Surf Refpection](https://github.com/glycodynamics/pymol/blob/main/images/image_solvent_radius.png)
 
+![Effect of solvent radius](images/image_solvent_radius.png)
 
-## 2.10 Show Specific Properties
+---
 
-Let us Show the hydrophobic cores of the protein 1nqu. 
+## 11. Highlighting properties
+
+Show the hydrophobic core of 1nqu. First set up the scene:
 
 ```
 reinitialize
 fetch 1nqu
-orient 
+orient
 bg_color white
 set hash_max, 400
 as cartoon, all
@@ -362,12 +519,12 @@ color gray, all
 remove solvent
 ```
 
-Now select hydrophobic residues and name them hydrophobes. 
+Then select the hydrophobic residues and render:
 
 ```
 select hydrophobes, (r. ala+gly+val+ile+leu+phe+met)
 show spheres, (hydrophobes and (!name c+n+o))
-color orange,hydrophobes
+color orange, hydrophobes
 disable hydrophobes
 show surface, polymer
 set transparency, 0.5
@@ -376,79 +533,97 @@ color green, organic
 ray 1200
 save hydrophobes_low.png
 ```
-![Image Hydrophobes](https://github.com/glycodynamics/pymol/blob/main/images/image_hydrophobes.png)
 
-Do the following only if you have a powerful computer:
+![Hydrophobic core shown through a transparent surface](images/image_hydrophobes.png)
+
+> **Warning**
+> The following settings are expensive. Only run them on a powerful machine.
 
 ```
-set spec_power = 200
-set spec_refl=1.5
+set spec_power, 200
+set spec_refl, 1.5
 set surface_quality, 2
 set antialias, 2
 ray 1200
 save hydrophobes_high.png
 ```
 
-## 2.11 Slices:
+---
+
+## 12. Slicing through a surface
 
 ```
 reinitialize
 fetch 1nqu, async=0
 remove solvent
-orient 
+orient
 bg_color white
 color red, ss h
 color marine, ss s
-color yellow, ss l+''
+color yellow, ss l+
 as surface
 ```
-Disable these options before proceeding
+
+Turn these off before going further:
 
 ```
 set depth_cue, 0
 set ray_shadows, 0
 set ray_trace_mode, 0
 ```
-We can clip a molecule by moding the wheel or following Python code. This Python code will give us 100% reproducibility compared to clipping by using a mouse.  
-```
+
+A molecule can be clipped by scrolling the mouse wheel, but the Python below is
+fully reproducible, which matters when you need the same figure twice.
+
+```python
 fraction = 0.42
 view = cmd.get_view()
-near_dist = fraction*(view[16]-view[15])
-far_dist = (view[16]-view[15]) - near_dist
+near_dist = fraction * (view[16] - view[15])
+far_dist = (view[16] - view[15]) - near_dist
 cmd.clip("near", -near_dist)
 ray
 ```
 
+Change the interior colour and make the background solid:
+
 ```
-# Change interior color to gray
 set ray_interior_color, grey90
-set opaque_background  # solid background
+set opaque_background
 ray
 ```
+
+Change the surface colour:
+
 ```
-# Change surface color to gray
 set surface_color, white
 ray
 ```
 
-```
-# render foreground image 
+Render the foreground separately:
+
+```python
 cmd.clip("near", near_dist)
 cmd.clip("far", far_dist)
 as cartoon
 util.cbc
-unset opaque_background # Don't miss this!
+unset opaque_background      # do not skip this
 ray
 ```
-One can superimpose surface and cartoon representation in PowerPoint or any image editor of your choice. 
-![Surf Slices](https://github.com/glycodynamics/pymol/blob/main/images/image_surf_slices.png)
 
+The surface and cartoon renders can then be overlaid in PowerPoint or any image
+editor.
 
-## 2.12 Exploiting PyMOL to get images like other packages
-### 2.12.1 QuteMol: 
-QuteMol visualization techniques are aimed at improving clarity and an easier understanding of the 3D shape and structure of large molecules or complex proteins. Ball and Sticks, Space-Fill, and Liquorice visualization modes are the most common.
+![Sliced surface with cartoon interior](images/image_surf_slices.png)
 
-See more at: http://qutemol.sourceforge.net/
+---
+
+## 13. Imitating other packages
+
+### 13.1 QuteMol style
+
+QuteMol aims at clarity, making the 3D shape of a large molecule easier to
+read. Ball-and-stick, space-fill and licorice are its most common modes. See
+[qutemol.sourceforge.net](http://qutemol.sourceforge.net/).
 
 ```
 reinitialize
@@ -457,30 +632,37 @@ bg_color white
 remove solvent
 orient
 ```
+
 ```
-set_color oxygen, [1.0,0.4,0.4]
-set_color nitrogen, [0.5,0.5,1.0]
+set_color oxygen, [1.0, 0.4, 0.4]
+set_color nitrogen, [0.5, 0.5, 1.0]
 as spheres
 util.cbaw
 bg white
 ```
+
 ```
-set light_count,8
-set spec_count,1
+set light_count, 8
+set spec_count, 1
 set shininess, 10
 set specular, 0.25
-set ambient,0
-set direct,0
-set reflect,1.5
+set ambient, 0
+set direct, 0
+set reflect, 1.5
 set ray_shadow_decay_factor, 0.1
 set ray_shadow_decay_range, 2
 ```
-Note that ray_shadow should not be switched off on this task!
-![QuteMol](https://github.com/glycodynamics/pymol/blob/main/images/image_quietmol.png)
 
+> **Note**
+> Leave `ray_shadow` switched on for this one.
 
-###  2.12.2 David Goodsell like images:
-Prof David S. Goodsell is primarily known for his watercolor paintings of cell interiors. For example, Cascade surveillance complex of the Type I CRISPR bacterial immune system from Escherichia coli (2015) is shown below. We can use PyMOL to create something similar to his water painting images. 
+![QuteMol-style rendering](images/image_quietmol.png)
+
+### 13.2 Goodsell style
+
+Prof. David S. Goodsell is known for his watercolour paintings of cell
+interiors, such as the Cascade surveillance complex of the type I CRISPR
+system from *Escherichia coli* (2015). PyMOL can approximate that look.
 
 ```
 reinitialize
@@ -490,14 +672,14 @@ set hash_max, 400
 
 as sticks
 set valence, 0
-set stick_radius = 1.7
+set stick_radius, 1.7
 
 color lightblue, not org
 color magenta, org
 remove solvent
 ```
 
-Now set the lights ray tracing settings to get the Goodsell-like rendering.
+Then set the lighting and ray-tracing options:
 
 ```
 unset specular
@@ -508,36 +690,42 @@ set ray_trace_color, black
 unset depth_cue
 ray
 ```
-![David GoodSell](https://github.com/glycodynamics/pymol/blob/main/images/image_david_goodsell.png)
 
-## Explore different plugins
-Plugin --> Plugin Manager --> Install New Plugin 
+![Goodsell-style rendering](images/image_david_goodsell.png)
 
-## APBS electrostatics calculation 
-APBS, the Adaptive Poisson-Boltzmann Solver, is a freely available macromolecular electrostatics calculation program in PyMOL. It  displays the results of the calculations as an electrostatic potential molecular surface.
+---
 
-Plugin --> APBS Electrostatics
+## Plugins
 
-## Acknowledgement:
-[PyMOL wiki](https://pymolwiki.org/index.php/Main_Page) 
+Browse and install plugins from `Plugin → Plugin Manager → Install New Plugin`.
 
-[Dr. Ross PyMOL's tutorials](https://www.rosswilsonlab.org/pymol)
+**APBS electrostatics.** The Adaptive Poisson-Boltzmann Solver is a free
+macromolecular electrostatics program available inside PyMOL. It displays the
+result as an electrostatic potential mapped onto the molecular surface.
 
-This workshop is supported by an Institutional Development Award (IDeA) from the National Institute of General Medical Sciences of the US National Institutes of Health under award number P20GM130460.
-### Author:
-```
-Sushil Mishra, PhD
-Research Scientist
-Computational Chemistry and Bioinformatics Research Core
-Glycoscience Centre of Research Excellence (GlyCORE) 
-The University of Mississippi, P.O. Box 1848
-University, MS 38677-1848, USA
-sushil_at_olemiss.edu
-```
-[Twitter](https://twitter.com/glycodynamics)\
-[GlyCORE Twitter](https://twitter.com/UM_glycore)\
-[CCBRC Web-page](https://pharmacy.olemiss.edu/glycore/computationalchemistrybioinformaticscore)
+`Plugin → APBS Electrostatics`
 
- 
+---
 
+## Acknowledgements
 
+- [PyMOL Wiki](https://pymolwiki.org/index.php/Main_Page)
+- [Dr. Ross Wilson's PyMOL tutorials](https://www.rosswilsonlab.org/pymol)
+
+This workshop is supported by an Institutional Development Award (IDeA) from
+the National Institute of General Medical Sciences of the US National
+Institutes of Health under award number **P20GM130460**.
+
+---
+
+## Author
+
+**Sushil Mishra, PhD**
+Assistant Professor of Biomedical Engineering
+Biomolecular Simulation Group, The University of Mississippi
+University, MS 38677, USA
+
+[Group website](https://glycodynamics.github.io) ·
+[X / @glycodynamics](https://x.com/glycodynamics) ·
+[GlyCORE](https://x.com/UM_glycore) ·
+[CCBRC](https://pharmacy.olemiss.edu/glycore/computationalchemistrybioinformaticscore)
